@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+
+{% block title %}Gestión de Suministros - Nueva Fútbol Chile SpA{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header bg-dark text-white py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-boxes me-2"></i>Gestión de Suministros
+                </h1>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{{ url_for('admin_add_supply') }}" class="btn btn-primary">
+                    <i class="fas fa-plus me-1"></i>Agregar Suministro
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Low Stock Alert -->
+{% if low_stock_supplies %}
+<section class="py-3">
+    <div class="container">
+        <div class="alert alert-warning" role="alert">
+            <h5 class="alert-heading"><i class="fas fa-exclamation-triangle me-2"></i>Suministros con Stock Bajo</h5>
+            <p class="mb-0">Los siguientes suministros están por debajo del stock mínimo:</p>
+            <ul class="mb-0 mt-2">
+                {% for supply in low_stock_supplies %}
+                <li>{{ supply.name }} - Stock actual: {{ supply.quantity_in_stock }}, Mínimo: {{ supply.minimum_stock }}</li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+</section>
+{% endif %}
+
+<!-- Supplies Table -->
+<section class="py-4">
+    <div class="container">
+        {% if supplies %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead class="table-dark">
+                                <tr>
+                                    <th>Suministro</th>
+                                    <th>Categoría</th>
+                                    <th>Marca</th>
+                                    <th>Stock</th>
+                                    <th>Costo Unit.</th>
+                                    <th>Proveedor</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for supply in supplies %}
+                                <tr class="{% if supply.quantity_in_stock <= supply.minimum_stock %}table-warning{% endif %}">
+                                    <td>
+                                        <div>
+                                            <h6 class="mb-0">{{ supply.name }}</h6>
+                                            {% if supply.description %}
+                                                <small class="text-muted">{{ supply.description[:50] }}{% if supply.description|length > 50 %}...{% endif %}</small>
+                                            {% endif %}
+                                        </div>
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-primary">{{ supply.category }}</span>
+                                    </td>
+                                    <td>{{ supply.brand or '-' }}</td>
+                                    <td>
+                                        <span class="{% if supply.quantity_in_stock <= supply.minimum_stock %}text-warning fw-bold{% endif %}">
+                                            {{ supply.quantity_in_stock }}
+                                        </span>
+                                        / {{ supply.minimum_stock }}
+                                    </td>
+                                    <td>${{ "{:,.2f}".format(supply.unit_cost) }}</td>
+                                    <td>{{ supply.supplier_name or '-' }}</td>
+                                    <td>
+                                        <div class="btn-group" role="group">
+                                            <a href="{{ url_for('admin_edit_supply', supply_id=supply.id) }}" 
+                                               class="btn btn-sm btn-outline-warning" 
+                                               title="Editar">
+                                                <i class="fas fa-edit"></i>
+                                            </a>
+                                        </div>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        {% else %}
+            <div class="card border-0 shadow-sm">
+                <div class="card-body text-center py-5">
+                    <i class="fas fa-boxes fa-4x text-muted mb-3"></i>
+                    <h3 class="text-muted">No hay suministros registrados</h3>
+                    <p class="text-muted">Agrega el primer suministro para comenzar a gestionar el inventario.</p>
+                    <a href="{{ url_for('admin_add_supply') }}" class="btn btn-primary">
+                        <i class="fas fa-plus me-1"></i>Agregar Primer Suministro
+                    </a>
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}

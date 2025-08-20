@@ -69,6 +69,57 @@
                 </div>
             </div>
         </div>
+        
+        <!-- Additional Statistics Row -->
+        <div class="row">
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-boxes fa-3x text-purple"></i>
+                        </div>
+                        <h3 class="mb-0">{{ total_supplies }}</h3>
+                        <p class="text-muted mb-0">Total Suministros</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-exclamation-triangle fa-3x text-danger"></i>
+                        </div>
+                        <h3 class="mb-0">{{ low_stock_count }}</h3>
+                        <p class="text-muted mb-0">Stock Bajo</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-dumbbell fa-3x text-teal"></i>
+                        </div>
+                        <h3 class="mb-0">{{ total_training_sessions }}</h3>
+                        <p class="text-muted mb-0">Entrenamientos</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="col-lg-3 col-md-6 mb-4">
+                <div class="card border-0 shadow-sm h-100">
+                    <div class="card-body text-center">
+                        <div class="mb-3">
+                            <i class="fas fa-file-contract fa-3x text-orange"></i>
+                        </div>
+                        <h3 class="mb-0">{{ active_contracts }}</h3>
+                        <p class="text-muted mb-0">Contratos Activos</p>
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -90,6 +141,12 @@
                             </a>
                             <a href="{{ url_for('admin_players') }}" class="btn btn-outline-primary">
                                 <i class="fas fa-users me-2"></i>Gestionar Jugadores
+                            </a>
+                            <a href="{{ url_for('admin_supplies') }}" class="btn btn-outline-success">
+                                <i class="fas fa-boxes me-2"></i>Gestionar Suministros
+                            </a>
+                            <a href="{{ url_for('admin_training_overview') }}" class="btn btn-outline-info">
+                                <i class="fas fa-dumbbell me-2"></i>Ver Entrenamientos
                             </a>
                         </div>
                     </div>
@@ -161,6 +218,29 @@
                                     <i class="fas fa-file-contract fa-2x text-warning mb-2"></i>
                                     <h6>Contratos</h6>
                                     <p class="text-muted small">Administra la información contractual de los jugadores</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center">
+                                    <i class="fas fa-boxes fa-2x text-purple mb-2"></i>
+                                    <h6>Suministros</h6>
+                                    <p class="text-muted small">Controla el inventario y asignación de equipamiento</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center">
+                                    <i class="fas fa-dumbbell fa-2x text-teal mb-2"></i>
+                                    <h6>Entrenamientos</h6>
+                                    <p class="text-muted small">Registra sesiones y costos de entrenamiento</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4 mb-3">
+                                <div class="text-center">
+                                    <i class="fas fa-chart-line fa-2x text-orange mb-2"></i>
+                                    <h6>Reportes</h6>
+                                    <p class="text-muted small">Analiza el rendimiento y costos del negocio</p>
                                 </div>
                             </div>
                         </div>

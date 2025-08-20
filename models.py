@@ -119,3 +119,82 @@ class TeamMember(db.Model):
     order_position = db.Column(db.Integer, default=0)
     
     created_at = db.Column(db.DateTime, default=datetime.now)
+
+class Supply(db.Model):
+    __tablename__ = 'supplies'
+    id = db.Column(db.Integer, primary_key=True)
+    name = db.Column(db.String(100), nullable=False)
+    category = db.Column(db.String(50), nullable=False)  # Equipment, Apparel, Medical, etc.
+    brand = db.Column(db.String(100), nullable=True)
+    description = db.Column(db.Text, nullable=True)
+    unit_cost = db.Column(db.Float, nullable=False)
+    quantity_in_stock = db.Column(db.Integer, default=0)
+    minimum_stock = db.Column(db.Integer, default=0)
+    supplier_name = db.Column(db.String(100), nullable=True)
+    supplier_contact = db.Column(db.String(100), nullable=True)
+    
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+
+class PlayerSupplyAssignment(db.Model):
+    __tablename__ = 'player_supply_assignments'
+    id = db.Column(db.Integer, primary_key=True)
+    player_id = db.Column(db.Integer, db.ForeignKey('players.id'), nullable=False)
+    supply_id = db.Column(db.Integer, db.ForeignKey('supplies.id'), nullable=False)
+    quantity_assigned = db.Column(db.Integer, nullable=False)
+    assignment_date = db.Column(db.Date, nullable=False)
+    return_date = db.Column(db.Date, nullable=True)
+    condition_when_assigned = db.Column(db.String(50), default='New')  # New, Good, Fair, Poor
+    condition_when_returned = db.Column(db.String(50), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    
+    # Relationships
+    player = db.relationship('Player', backref='supply_assignments')
+    supply = db.relationship('Supply', backref='assignments')
+    
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+
+class TrainingSession(db.Model):
+    __tablename__ = 'training_sessions'
+    id = db.Column(db.Integer, primary_key=True)
+    player_id = db.Column(db.Integer, db.ForeignKey('players.id'), nullable=False)
+    session_date = db.Column(db.Date, nullable=False)
+    session_type = db.Column(db.String(50), nullable=False)  # Individual, Group, Tactical, Physical
+    trainer_name = db.Column(db.String(100), nullable=False)
+    location = db.Column(db.String(100), nullable=True)
+    duration_minutes = db.Column(db.Integer, nullable=False)
+    cost = db.Column(db.Float, nullable=False)
+    session_focus = db.Column(db.String(200), nullable=True)  # What was worked on
+    performance_rating = db.Column(db.Integer, nullable=True)  # 1-10 scale
+    notes = db.Column(db.Text, nullable=True)
+    
+    # Relationship
+    player = db.relationship('Player', backref='training_sessions')
+    
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)
+
+class Contract(db.Model):
+    __tablename__ = 'contracts'
+    id = db.Column(db.Integer, primary_key=True)
+    player_id = db.Column(db.Integer, db.ForeignKey('players.id'), nullable=False)
+    club_name = db.Column(db.String(100), nullable=False)
+    contract_type = db.Column(db.String(50), nullable=False)  # Professional, Amateur, Youth
+    start_date = db.Column(db.Date, nullable=False)
+    end_date = db.Column(db.Date, nullable=False)
+    monthly_salary = db.Column(db.Float, nullable=True)
+    signing_bonus = db.Column(db.Float, nullable=True)
+    performance_bonuses = db.Column(db.Text, nullable=True)  # JSON string with bonus structure
+    termination_clause = db.Column(db.Float, nullable=True)
+    agent_commission_percentage = db.Column(db.Float, nullable=True)
+    contract_status = db.Column(db.String(20), default='Active')  # Active, Terminated, Expired
+    renewal_option = db.Column(db.Boolean, default=False)
+    contract_document_url = db.Column(db.String(255), nullable=True)
+    notes = db.Column(db.Text, nullable=True)
+    
+    # Relationship
+    player = db.relationship('Player', backref='contracts')
+    
+    created_at = db.Column(db.DateTime, default=datetime.now)
+    updated_at = db.Column(db.DateTime, default=datetime.now, onupdate=datetime.now)

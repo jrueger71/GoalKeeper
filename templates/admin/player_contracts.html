@@ -1,0 +1,213 @@
+{% extends "base.html" %}
+
+{% block title %}Contratos de {{ player.name }} - Nueva Fútbol Chile SpA{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header bg-dark text-white py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-file-contract me-2"></i>Contratos - {{ player.name }}
+                </h1>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{{ url_for('admin_player_detail', player_id=player.id) }}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-1"></i>Volver al Jugador
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row">
+            <!-- Contract Form -->
+            <div class="col-lg-5 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-plus me-2"></i>Registrar Contrato
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="mb-3">
+                                {{ form.club_name.label(class="form-label") }}
+                                {{ form.club_name(class="form-control" + (" is-invalid" if form.club_name.errors else "")) }}
+                                {% if form.club_name.errors %}
+                                    <div class="invalid-feedback">{{ form.club_name.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.contract_type.label(class="form-label") }}
+                                {{ form.contract_type(class="form-select" + (" is-invalid" if form.contract_type.errors else "")) }}
+                                {% if form.contract_type.errors %}
+                                    <div class="invalid-feedback">{{ form.contract_type.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.start_date.label(class="form-label") }}
+                                    {{ form.start_date(class="form-control" + (" is-invalid" if form.start_date.errors else "")) }}
+                                    {% if form.start_date.errors %}
+                                        <div class="invalid-feedback">{{ form.start_date.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    {{ form.end_date.label(class="form-label") }}
+                                    {{ form.end_date(class="form-control" + (" is-invalid" if form.end_date.errors else "")) }}
+                                    {% if form.end_date.errors %}
+                                        <div class="invalid-feedback">{{ form.end_date.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.monthly_salary.label(class="form-label") }}
+                                    {{ form.monthly_salary(class="form-control" + (" is-invalid" if form.monthly_salary.errors else "")) }}
+                                    {% if form.monthly_salary.errors %}
+                                        <div class="invalid-feedback">{{ form.monthly_salary.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    {{ form.signing_bonus.label(class="form-label") }}
+                                    {{ form.signing_bonus(class="form-control" + (" is-invalid" if form.signing_bonus.errors else "")) }}
+                                    {% if form.signing_bonus.errors %}
+                                        <div class="invalid-feedback">{{ form.signing_bonus.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.termination_clause.label(class="form-label") }}
+                                    {{ form.termination_clause(class="form-control" + (" is-invalid" if form.termination_clause.errors else "")) }}
+                                    {% if form.termination_clause.errors %}
+                                        <div class="invalid-feedback">{{ form.termination_clause.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    {{ form.agent_commission_percentage.label(class="form-label") }}
+                                    {{ form.agent_commission_percentage(class="form-control" + (" is-invalid" if form.agent_commission_percentage.errors else "")) }}
+                                    {% if form.agent_commission_percentage.errors %}
+                                        <div class="invalid-feedback">{{ form.agent_commission_percentage.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.contract_status.label(class="form-label") }}
+                                {{ form.contract_status(class="form-select" + (" is-invalid" if form.contract_status.errors else "")) }}
+                                {% if form.contract_status.errors %}
+                                    <div class="invalid-feedback">{{ form.contract_status.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                <div class="form-check">
+                                    {{ form.renewal_option(class="form-check-input") }}
+                                    {{ form.renewal_option.label(class="form-check-label") }}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.performance_bonuses.label(class="form-label") }}
+                                {{ form.performance_bonuses(class="form-control" + (" is-invalid" if form.performance_bonuses.errors else ""), rows="2") }}
+                                {% if form.performance_bonuses.errors %}
+                                    <div class="invalid-feedback">{{ form.performance_bonuses.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.notes.label(class="form-label") }}
+                                {{ form.notes(class="form-control" + (" is-invalid" if form.notes.errors else ""), rows="3") }}
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback">{{ form.notes.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-plus me-1"></i>Registrar Contrato
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Contracts History -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Historial de Contratos
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if contracts %}
+                            {% for contract in contracts %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6 class="card-title">{{ contract.club_name }}</h6>
+                                            <p class="card-text mb-1">
+                                                <span class="badge bg-primary">{{ contract.contract_type }}</span>
+                                                <span class="badge bg-{% if contract.contract_status == 'Active' %}success{% elif contract.contract_status == 'Expired' %}warning{% else %}danger{% endif %}">
+                                                    {{ contract.contract_status }}
+                                                </span>
+                                            </p>
+                                            <p class="card-text">
+                                                <strong>Período:</strong> {{ contract.start_date.strftime('%d/%m/%Y') }} - {{ contract.end_date.strftime('%d/%m/%Y') }}<br>
+                                                {% if contract.monthly_salary %}
+                                                    <strong>Salario:</strong> ${{ "{:,.2f}".format(contract.monthly_salary) }}/mes<br>
+                                                {% endif %}
+                                                {% if contract.agent_commission_percentage %}
+                                                    <strong>Comisión:</strong> {{ contract.agent_commission_percentage }}%
+                                                {% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            {% if contract.signing_bonus %}
+                                                <div class="mb-2">
+                                                    <span class="badge bg-success">Bono: ${{ "{:,.0f}".format(contract.signing_bonus) }}</span>
+                                                </div>
+                                            {% endif %}
+                                            {% if contract.renewal_option %}
+                                                <div class="mb-2">
+                                                    <span class="badge bg-info">Renovación</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if contract.notes %}
+                                        <div class="mt-2">
+                                            <small class="text-muted">{{ contract.notes }}</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No hay contratos registrados para este jugador.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -57,3 +57,96 @@ class PlayerFinanceForm(FlaskForm):
     marketing_costs = FloatField('Costos de Marketing (USD)', validators=[Optional(), NumberRange(min=0)], default=0.0)
     other_costs = FloatField('Otros Costos (USD)', validators=[Optional(), NumberRange(min=0)], default=0.0)
     notes = TextAreaField('Notas', validators=[Optional()])
+
+class SupplyForm(FlaskForm):
+    name = StringField('Nombre del Suministro', validators=[DataRequired()])
+    category = SelectField('Categoría', choices=[
+        ('Equipamiento', 'Equipamiento'),
+        ('Indumentaria', 'Indumentaria'),
+        ('Médico', 'Médico'),
+        ('Entrenamiento', 'Entrenamiento'),
+        ('Nutrición', 'Nutrición'),
+        ('Tecnología', 'Tecnología'),
+        ('Otros', 'Otros')
+    ], validators=[DataRequired()])
+    brand = StringField('Marca', validators=[Optional()])
+    description = TextAreaField('Descripción', validators=[Optional()])
+    unit_cost = FloatField('Costo Unitario (USD)', validators=[DataRequired(), NumberRange(min=0)])
+    quantity_in_stock = IntegerField('Cantidad en Stock', validators=[DataRequired(), NumberRange(min=0)])
+    minimum_stock = IntegerField('Stock Mínimo', validators=[DataRequired(), NumberRange(min=0)])
+    supplier_name = StringField('Nombre del Proveedor', validators=[Optional()])
+    supplier_contact = StringField('Contacto del Proveedor', validators=[Optional()])
+
+class PlayerSupplyAssignmentForm(FlaskForm):
+    supply_id = SelectField('Suministro', coerce=int, validators=[DataRequired()])
+    quantity_assigned = IntegerField('Cantidad Asignada', validators=[DataRequired(), NumberRange(min=1)])
+    assignment_date = DateField('Fecha de Asignación', validators=[DataRequired()])
+    return_date = DateField('Fecha de Devolución', validators=[Optional()])
+    condition_when_assigned = SelectField('Condición al Asignar', choices=[
+        ('New', 'Nuevo'),
+        ('Good', 'Bueno'),
+        ('Fair', 'Regular'),
+        ('Poor', 'Malo')
+    ], validators=[DataRequired()])
+    condition_when_returned = SelectField('Condición al Devolver', choices=[
+        ('', 'No devuelto aún'),
+        ('New', 'Nuevo'),
+        ('Good', 'Bueno'),
+        ('Fair', 'Regular'),
+        ('Poor', 'Malo')
+    ], validators=[Optional()])
+    notes = TextAreaField('Notas', validators=[Optional()])
+
+class TrainingSessionForm(FlaskForm):
+    session_date = DateField('Fecha de Entrenamiento', validators=[DataRequired()])
+    session_type = SelectField('Tipo de Entrenamiento', choices=[
+        ('Individual', 'Individual'),
+        ('Grupal', 'Grupal'),
+        ('Táctico', 'Táctico'),
+        ('Físico', 'Físico'),
+        ('Técnico', 'Técnico'),
+        ('Psicológico', 'Psicológico')
+    ], validators=[DataRequired()])
+    trainer_name = StringField('Nombre del Entrenador', validators=[DataRequired()])
+    location = StringField('Ubicación', validators=[Optional()])
+    duration_minutes = IntegerField('Duración (minutos)', validators=[DataRequired(), NumberRange(min=15, max=480)])
+    cost = FloatField('Costo (USD)', validators=[DataRequired(), NumberRange(min=0)])
+    session_focus = StringField('Enfoque de la Sesión', validators=[Optional()])
+    performance_rating = SelectField('Calificación de Rendimiento', choices=[
+        ('', 'Sin calificación'),
+        ('1', '1 - Muy Malo'),
+        ('2', '2 - Malo'),
+        ('3', '3 - Regular'),
+        ('4', '4 - Aceptable'),
+        ('5', '5 - Bueno'),
+        ('6', '6 - Muy Bueno'),
+        ('7', '7 - Excelente'),
+        ('8', '8 - Sobresaliente'),
+        ('9', '9 - Excepcional'),
+        ('10', '10 - Perfecto')
+    ], coerce=lambda x: int(x) if x else None, validators=[Optional()])
+    notes = TextAreaField('Notas', validators=[Optional()])
+
+class ContractForm(FlaskForm):
+    club_name = StringField('Nombre del Club', validators=[DataRequired()])
+    contract_type = SelectField('Tipo de Contrato', choices=[
+        ('Profesional', 'Profesional'),
+        ('Amateur', 'Amateur'),
+        ('Juvenil', 'Juvenil'),
+        ('Préstamo', 'Préstamo')
+    ], validators=[DataRequired()])
+    start_date = DateField('Fecha de Inicio', validators=[DataRequired()])
+    end_date = DateField('Fecha de Fin', validators=[DataRequired()])
+    monthly_salary = FloatField('Salario Mensual (USD)', validators=[Optional(), NumberRange(min=0)])
+    signing_bonus = FloatField('Bono de Firma (USD)', validators=[Optional(), NumberRange(min=0)])
+    performance_bonuses = TextAreaField('Bonos por Rendimiento', validators=[Optional()])
+    termination_clause = FloatField('Cláusula de Rescisión (USD)', validators=[Optional(), NumberRange(min=0)])
+    agent_commission_percentage = FloatField('Comisión del Agente (%)', validators=[Optional(), NumberRange(min=0, max=100)])
+    contract_status = SelectField('Estado del Contrato', choices=[
+        ('Active', 'Activo'),
+        ('Terminated', 'Terminado'),
+        ('Expired', 'Expirado')
+    ], validators=[DataRequired()])
+    renewal_option = BooleanField('Opción de Renovación')
+    contract_document_url = StringField('URL del Documento del Contrato', validators=[Optional()])
+    notes = TextAreaField('Notas', validators=[Optional()])

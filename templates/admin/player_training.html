@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Entrenamientos de {{ player.name }} - Nueva Fútbol Chile SpA{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header bg-dark text-white py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-dumbbell me-2"></i>Entrenamientos - {{ player.name }}
+                </h1>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <a href="{{ url_for('admin_player_detail', player_id=player.id) }}" class="btn btn-outline-light">
+                    <i class="fas fa-arrow-left me-1"></i>Volver al Jugador
+                </a>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="py-4">
+    <div class="container">
+        <div class="row">
+            <!-- Training Form -->
+            <div class="col-lg-5 mb-4">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-primary text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-plus me-2"></i>Registrar Entrenamiento
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        <form method="POST">
+                            {{ form.hidden_tag() }}
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.session_date.label(class="form-label") }}
+                                    {{ form.session_date(class="form-control" + (" is-invalid" if form.session_date.errors else "")) }}
+                                    {% if form.session_date.errors %}
+                                        <div class="invalid-feedback">{{ form.session_date.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    {{ form.session_type.label(class="form-label") }}
+                                    {{ form.session_type(class="form-select" + (" is-invalid" if form.session_type.errors else "")) }}
+                                    {% if form.session_type.errors %}
+                                        <div class="invalid-feedback">{{ form.session_type.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.trainer_name.label(class="form-label") }}
+                                {{ form.trainer_name(class="form-control" + (" is-invalid" if form.trainer_name.errors else "")) }}
+                                {% if form.trainer_name.errors %}
+                                    <div class="invalid-feedback">{{ form.trainer_name.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.location.label(class="form-label") }}
+                                {{ form.location(class="form-control" + (" is-invalid" if form.location.errors else "")) }}
+                                {% if form.location.errors %}
+                                    <div class="invalid-feedback">{{ form.location.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="row">
+                                <div class="col-md-6 mb-3">
+                                    {{ form.duration_minutes.label(class="form-label") }}
+                                    {{ form.duration_minutes(class="form-control" + (" is-invalid" if form.duration_minutes.errors else "")) }}
+                                    {% if form.duration_minutes.errors %}
+                                        <div class="invalid-feedback">{{ form.duration_minutes.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                                
+                                <div class="col-md-6 mb-3">
+                                    {{ form.cost.label(class="form-label") }}
+                                    {{ form.cost(class="form-control" + (" is-invalid" if form.cost.errors else "")) }}
+                                    {% if form.cost.errors %}
+                                        <div class="invalid-feedback">{{ form.cost.errors[0] }}</div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.session_focus.label(class="form-label") }}
+                                {{ form.session_focus(class="form-control" + (" is-invalid" if form.session_focus.errors else "")) }}
+                                {% if form.session_focus.errors %}
+                                    <div class="invalid-feedback">{{ form.session_focus.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.performance_rating.label(class="form-label") }}
+                                {{ form.performance_rating(class="form-select" + (" is-invalid" if form.performance_rating.errors else "")) }}
+                                {% if form.performance_rating.errors %}
+                                    <div class="invalid-feedback">{{ form.performance_rating.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="mb-3">
+                                {{ form.notes.label(class="form-label") }}
+                                {{ form.notes(class="form-control" + (" is-invalid" if form.notes.errors else ""), rows="3") }}
+                                {% if form.notes.errors %}
+                                    <div class="invalid-feedback">{{ form.notes.errors[0] }}</div>
+                                {% endif %}
+                            </div>
+                            
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="fas fa-plus me-1"></i>Registrar Entrenamiento
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Training History -->
+            <div class="col-lg-7">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header bg-success text-white">
+                        <h5 class="mb-0">
+                            <i class="fas fa-history me-2"></i>Historial de Entrenamientos
+                        </h5>
+                    </div>
+                    <div class="card-body">
+                        {% if training_sessions %}
+                            {% for session in training_sessions %}
+                            <div class="card mb-3">
+                                <div class="card-body">
+                                    <div class="row">
+                                        <div class="col-md-8">
+                                            <h6 class="card-title">{{ session.session_date.strftime('%d/%m/%Y') }} - {{ session.session_type }}</h6>
+                                            <p class="card-text mb-1">
+                                                <strong>Entrenador:</strong> {{ session.trainer_name }}<br>
+                                                <strong>Duración:</strong> {{ session.duration_minutes }} minutos<br>
+                                                {% if session.location %}<strong>Ubicación:</strong> {{ session.location }}<br>{% endif %}
+                                                {% if session.session_focus %}<strong>Enfoque:</strong> {{ session.session_focus }}<br>{% endif %}
+                                            </p>
+                                        </div>
+                                        <div class="col-md-4 text-end">
+                                            <div class="mb-2">
+                                                <span class="badge bg-primary">${{ "{:,.2f}".format(session.cost) }}</span>
+                                            </div>
+                                            {% if session.performance_rating %}
+                                                <div class="mb-2">
+                                                    <span class="badge bg-success">Rating: {{ session.performance_rating }}/10</span>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    {% if session.notes %}
+                                        <div class="mt-2">
+                                            <small class="text-muted">{{ session.notes }}</small>
+                                        </div>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            {% endfor %}
+                        {% else %}
+                            <div class="text-center py-4">
+                                <i class="fas fa-dumbbell fa-3x text-muted mb-3"></i>
+                                <p class="text-muted">No hay entrenamientos registrados para este jugador.</p>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

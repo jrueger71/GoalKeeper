@@ -76,6 +76,21 @@
                                     <i class="fas fa-dollar-sign me-1"></i>Finanzas
                                 </button>
                             </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#supplies-tab" type="button" role="tab">
+                                    <i class="fas fa-boxes me-1"></i>Suministros
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#training-tab" type="button" role="tab">
+                                    <i class="fas fa-dumbbell me-1"></i>Entrenamientos
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#contracts-tab" type="button" role="tab">
+                                    <i class="fas fa-file-contract me-1"></i>Contratos
+                                </button>
+                            </li>
                         </ul>
                     </div>
                     <div class="card-body">
@@ -226,6 +241,173 @@
                                         <p class="text-muted">No hay información financiera registrada.</p>
                                         <a href="{{ url_for('admin_player_finance', player_id=player.id) }}" class="btn btn-primary">
                                             Agregar Información Financiera
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Supplies Tab -->
+                            <div class="tab-pane fade" id="supplies-tab" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0">Suministros Asignados</h6>
+                                    <a href="{{ url_for('admin_player_supplies', player_id=player.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-plus me-1"></i>Gestionar Suministros
+                                    </a>
+                                </div>
+                                
+                                {% set recent_assignments = player.supply_assignments[:5] %}
+                                {% if recent_assignments %}
+                                    <div class="table-responsive">
+                                        <table class="table table-sm">
+                                            <thead>
+                                                <tr>
+                                                    <th>Suministro</th>
+                                                    <th>Cantidad</th>
+                                                    <th>Fecha</th>
+                                                    <th>Estado</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody>
+                                                {% for assignment in recent_assignments %}
+                                                <tr>
+                                                    <td>
+                                                        <strong>{{ assignment.supply.name }}</strong><br>
+                                                        <small class="text-muted">{{ assignment.supply.category }}</small>
+                                                    </td>
+                                                    <td>{{ assignment.quantity_assigned }}</td>
+                                                    <td>{{ assignment.assignment_date.strftime('%d/%m/%Y') }}</td>
+                                                    <td>
+                                                        {% if assignment.return_date %}
+                                                            <span class="badge bg-success">Devuelto</span>
+                                                        {% else %}
+                                                            <span class="badge bg-warning">En uso</span>
+                                                        {% endif %}
+                                                    </td>
+                                                </tr>
+                                                {% endfor %}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                    {% if player.supply_assignments|length > 5 %}
+                                        <p class="text-center mt-3">
+                                            <a href="{{ url_for('admin_player_supplies', player_id=player.id) }}" class="btn btn-sm btn-outline-primary">
+                                                Ver todos los suministros ({{ player.supply_assignments|length }})
+                                            </a>
+                                        </p>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-boxes fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No hay suministros asignados.</p>
+                                        <a href="{{ url_for('admin_player_supplies', player_id=player.id) }}" class="btn btn-primary">
+                                            Asignar Suministros
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Training Tab -->
+                            <div class="tab-pane fade" id="training-tab" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0">Entrenamientos</h6>
+                                    <a href="{{ url_for('admin_player_training', player_id=player.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-plus me-1"></i>Registrar Entrenamiento
+                                    </a>
+                                </div>
+                                
+                                {% set recent_training = player.training_sessions[:5] %}
+                                {% if recent_training %}
+                                    {% for session in recent_training %}
+                                    <div class="card mb-2">
+                                        <div class="card-body py-2">
+                                            <div class="row align-items-center">
+                                                <div class="col-md-6">
+                                                    <strong>{{ session.session_date.strftime('%d/%m/%Y') }}</strong><br>
+                                                    <small class="text-muted">{{ session.session_type }} - {{ session.trainer_name }}</small>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    <span class="badge bg-primary">${{ "{:.0f}".format(session.cost) }}</span>
+                                                </div>
+                                                <div class="col-md-3">
+                                                    {% if session.performance_rating %}
+                                                        <span class="badge bg-success">{{ session.performance_rating }}/10</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    {% if player.training_sessions|length > 5 %}
+                                        <p class="text-center mt-3">
+                                            <a href="{{ url_for('admin_player_training', player_id=player.id) }}" class="btn btn-sm btn-outline-primary">
+                                                Ver todos los entrenamientos ({{ player.training_sessions|length }})
+                                            </a>
+                                        </p>
+                                    {% endif %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-dumbbell fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No hay entrenamientos registrados.</p>
+                                        <a href="{{ url_for('admin_player_training', player_id=player.id) }}" class="btn btn-primary">
+                                            Registrar Primer Entrenamiento
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Contracts Tab -->
+                            <div class="tab-pane fade" id="contracts-tab" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0">Contratos</h6>
+                                    <a href="{{ url_for('admin_player_contracts', player_id=player.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-plus me-1"></i>Nuevo Contrato
+                                    </a>
+                                </div>
+                                
+                                {% if player.contracts %}
+                                    {% for contract in player.contracts %}
+                                    <div class="card mb-3">
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-8">
+                                                    <h6 class="card-title">{{ contract.club_name }}</h6>
+                                                    <p class="card-text">
+                                                        <span class="badge bg-primary">{{ contract.contract_type }}</span>
+                                                        <span class="badge bg-{% if contract.contract_status == 'Active' %}success{% elif contract.contract_status == 'Expired' %}warning{% else %}danger{% endif %}">
+                                                            {{ contract.contract_status }}
+                                                        </span><br>
+                                                        <strong>Período:</strong> {{ contract.start_date.strftime('%d/%m/%Y') }} - {{ contract.end_date.strftime('%d/%m/%Y') }}<br>
+                                                        {% if contract.monthly_salary %}
+                                                            <strong>Salario:</strong> ${{ "{:,.0f}".format(contract.monthly_salary) }}/mes<br>
+                                                        {% endif %}
+                                                        {% if contract.agent_commission_percentage %}
+                                                            <strong>Comisión:</strong> {{ contract.agent_commission_percentage }}%
+                                                        {% endif %}
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-4 text-end">
+                                                    {% if contract.signing_bonus %}
+                                                        <span class="badge bg-success">Bono: ${{ "{:,.0f}".format(contract.signing_bonus) }}</span><br>
+                                                    {% endif %}
+                                                    {% if contract.renewal_option %}
+                                                        <span class="badge bg-info">Renovación</span>
+                                                    {% endif %}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                    <p class="text-center mt-3">
+                                        <a href="{{ url_for('admin_player_contracts', player_id=player.id) }}" class="btn btn-sm btn-outline-primary">
+                                            Gestionar todos los contratos
+                                        </a>
+                                    </p>
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-file-contract fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No hay contratos registrados.</p>
+                                        <a href="{{ url_for('admin_player_contracts', player_id=player.id) }}" class="btn btn-primary">
+                                            Registrar Primer Contrato
                                         </a>
                                     </div>
                                 {% endif %}
