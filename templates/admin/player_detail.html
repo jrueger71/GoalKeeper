@@ -1,0 +1,240 @@
+{% extends "base.html" %}
+
+{% block title %}{{ player.name }} - Admin - Nueva Fútbol Chile SpA{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header bg-dark text-white py-4">
+    <div class="container">
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <h1 class="h3 mb-0">
+                    <i class="fas fa-user me-2"></i>{{ player.name }}
+                </h1>
+                <p class="mb-0">Gestión Administrativa</p>
+            </div>
+            <div class="col-md-6 text-md-end">
+                <div class="btn-group" role="group">
+                    <a href="{{ url_for('admin_edit_player', player_id=player.id) }}" class="btn btn-warning">
+                        <i class="fas fa-edit me-1"></i>Editar
+                    </a>
+                    <a href="{{ url_for('admin_players') }}" class="btn btn-outline-light">
+                        <i class="fas fa-arrow-left me-1"></i>Volver
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Player Information -->
+<section class="py-4">
+    <div class="container">
+        <div class="row">
+            <!-- Player Card -->
+            <div class="col-lg-4 mb-4">
+                <div class="card border-0 shadow-sm">
+                    {% if player.profile_image_url %}
+                        <img src="{{ player.profile_image_url }}" class="card-img-top" style="height: 300px; object-fit: cover;" alt="{{ player.name }}">
+                    {% else %}
+                        <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" style="height: 300px;">
+                            <i class="fas fa-user fa-5x text-white"></i>
+                        </div>
+                    {% endif %}
+                    <div class="card-body text-center">
+                        <h5 class="card-title">{{ player.name }}</h5>
+                        <p class="card-text">
+                            <span class="badge bg-primary mb-2">{{ player.position }}</span><br>
+                            <small class="text-muted">{{ player.age }} años - {{ player.nationality }}</small>
+                        </p>
+                        {% if player.is_public %}
+                            <span class="badge bg-success">Visible Público</span>
+                        {% else %}
+                            <span class="badge bg-warning">Privado</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Information Tabs -->
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm">
+                    <div class="card-header">
+                        <ul class="nav nav-tabs card-header-tabs" role="tablist">
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#info-tab" type="button" role="tab">
+                                    <i class="fas fa-info-circle me-1"></i>Información
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#stats-tab" type="button" role="tab">
+                                    <i class="fas fa-chart-bar me-1"></i>Estadísticas
+                                </button>
+                            </li>
+                            <li class="nav-item" role="presentation">
+                                <button class="nav-link" data-bs-toggle="tab" data-bs-target="#finance-tab" type="button" role="tab">
+                                    <i class="fas fa-dollar-sign me-1"></i>Finanzas
+                                </button>
+                            </li>
+                        </ul>
+                    </div>
+                    <div class="card-body">
+                        <div class="tab-content">
+                            <!-- Information Tab -->
+                            <div class="tab-pane fade show active" id="info-tab" role="tabpanel">
+                                <div class="row">
+                                    <div class="col-md-6 mb-3">
+                                        <strong>Altura:</strong> {{ player.height or 'No especificada' }} {% if player.height %}cm{% endif %}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>Peso:</strong> {{ player.weight or 'No especificado' }} {% if player.weight %}kg{% endif %}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>Teléfono:</strong> {{ player.phone or 'No registrado' }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>Email:</strong> {{ player.email or 'No registrado' }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>Club Actual:</strong> {{ player.current_club or 'Sin club' }}
+                                    </div>
+                                    <div class="col-md-6 mb-3">
+                                        <strong>Contrato:</strong> 
+                                        {% if player.contract_start and player.contract_end %}
+                                            {{ player.contract_start.strftime('%d/%m/%Y') }} - {{ player.contract_end.strftime('%d/%m/%Y') }}
+                                        {% else %}
+                                            No especificado
+                                        {% endif %}
+                                    </div>
+                                    <div class="col-12">
+                                        <strong>Biografía:</strong>
+                                        <p class="mt-2">{{ player.bio or 'No hay biografía disponible.' }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Stats Tab -->
+                            <div class="tab-pane fade" id="stats-tab" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0">Estadísticas por Temporada</h6>
+                                    <a href="{{ url_for('admin_player_stats', player_id=player.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-plus me-1"></i>Agregar/Editar
+                                    </a>
+                                </div>
+                                
+                                {% if stats %}
+                                    {% for stat in stats %}
+                                    <div class="card mb-3">
+                                        <div class="card-header d-flex justify-content-between align-items-center">
+                                            <h6 class="mb-0">Temporada {{ stat.season }}</h6>
+                                            <a href="{{ url_for('admin_player_stats', player_id=player.id, season=stat.season) }}" class="btn btn-sm btn-outline-primary">
+                                                Editar
+                                            </a>
+                                        </div>
+                                        <div class="card-body">
+                                            <div class="row">
+                                                <div class="col-md-4 mb-2">
+                                                    <strong>Partidos:</strong> {{ stat.games_played }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <strong>Goles:</strong> {{ stat.goals }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <strong>Asistencias:</strong> {{ stat.assists }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <strong>Minutos:</strong> {{ stat.minutes_played }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <strong>Tarjetas A.:</strong> {{ stat.yellow_cards }}
+                                                </div>
+                                                <div class="col-md-4 mb-2">
+                                                    <strong>Tarjetas R.:</strong> {{ stat.red_cards }}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    {% endfor %}
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-chart-bar fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No hay estadísticas registradas.</p>
+                                        <a href="{{ url_for('admin_player_stats', player_id=player.id) }}" class="btn btn-primary">
+                                            Agregar Estadísticas
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                            
+                            <!-- Finance Tab -->
+                            <div class="tab-pane fade" id="finance-tab" role="tabpanel">
+                                <div class="d-flex justify-content-between align-items-center mb-3">
+                                    <h6 class="mb-0">Información Financiera</h6>
+                                    <a href="{{ url_for('admin_player_finance', player_id=player.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="fas fa-edit me-1"></i>Editar
+                                    </a>
+                                </div>
+                                
+                                {% if finance %}
+                                    <div class="row">
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card bg-light">
+                                                <div class="card-body text-center">
+                                                    <h5 class="text-primary">${{ "{:,.0f}".format(finance.transfer_fee or 0) }}</h5>
+                                                    <small class="text-muted">Costo de Transferencia</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <div class="card bg-light">
+                                                <div class="card-body text-center">
+                                                    <h5 class="text-success">${{ "{:,.0f}".format(finance.annual_salary or 0) }}</h5>
+                                                    <small class="text-muted">Salario Anual</small>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Comisión de Agente:</strong> {{ finance.agent_commission or 0 }}%
+                                        </div>
+                                        <div class="col-md-6 mb-3">
+                                            <strong>Bono de Firma:</strong> ${{ "{:,.0f}".format(finance.signing_bonus or 0) }}
+                                        </div>
+                                        <div class="col-12">
+                                            <h6>Costos Adicionales:</h6>
+                                            <ul class="list-unstyled">
+                                                <li><strong>Entrenamiento:</strong> ${{ "{:,.0f}".format(finance.training_costs) }}</li>
+                                                <li><strong>Médicos:</strong> ${{ "{:,.0f}".format(finance.medical_costs) }}</li>
+                                                <li><strong>Legales:</strong> ${{ "{:,.0f}".format(finance.legal_costs) }}</li>
+                                                <li><strong>Marketing:</strong> ${{ "{:,.0f}".format(finance.marketing_costs) }}</li>
+                                                <li><strong>Otros:</strong> ${{ "{:,.0f}".format(finance.other_costs) }}</li>
+                                            </ul>
+                                            {% set total_investment = (finance.transfer_fee or 0) + finance.training_costs + finance.medical_costs + finance.legal_costs + finance.marketing_costs + finance.other_costs %}
+                                            <div class="alert alert-info">
+                                                <strong>Inversión Total:</strong> ${{ "{:,.0f}".format(total_investment) }}
+                                            </div>
+                                            {% if finance.notes %}
+                                                <div class="mt-3">
+                                                    <strong>Notas:</strong>
+                                                    <p>{{ finance.notes }}</p>
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                {% else %}
+                                    <div class="text-center py-4">
+                                        <i class="fas fa-dollar-sign fa-3x text-muted mb-3"></i>
+                                        <p class="text-muted">No hay información financiera registrada.</p>
+                                        <a href="{{ url_for('admin_player_finance', player_id=player.id) }}" class="btn btn-primary">
+                                            Agregar Información Financiera
+                                        </a>
+                                    </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

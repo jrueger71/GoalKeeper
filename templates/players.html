@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block title %}Jugadores - Nueva Fútbol Chile SpA{% endblock %}
+
+{% block content %}
+<!-- Page Header -->
+<section class="page-header bg-dark text-white py-5">
+    <div class="container">
+        <div class="row">
+            <div class="col-12 text-center">
+                <h1 class="display-4 mb-3">Nuestros Jugadores</h1>
+                <p class="lead">Conoce a los talentos que representamos</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Filters Section -->
+<section class="py-4 bg-light">
+    <div class="container">
+        <form method="GET" class="row g-3">
+            <div class="col-md-6">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="fas fa-search"></i></span>
+                    <input type="text" 
+                           class="form-control" 
+                           name="search" 
+                           value="{{ search }}" 
+                           placeholder="Buscar por nombre...">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <select name="position" class="form-select">
+                    <option value="">Todas las posiciones</option>
+                    {% for position in positions %}
+                        <option value="{{ position }}" 
+                                {% if position == selected_position %}selected{% endif %}>
+                            {{ position }}
+                        </option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="fas fa-filter me-1"></i>Filtrar
+                </button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<!-- Players Grid -->
+<section class="py-5">
+    <div class="container">
+        {% if players %}
+            <div class="row">
+                {% for player in players %}
+                <div class="col-lg-4 col-md-6 mb-4">
+                    <div class="card h-100 border-0 shadow-sm player-card">
+                        {% if player.profile_image_url %}
+                            <img src="{{ player.profile_image_url }}" 
+                                 class="card-img-top player-image" 
+                                 alt="{{ player.name }}">
+                        {% else %}
+                            <div class="card-img-top bg-secondary d-flex align-items-center justify-content-center" 
+                                 style="height: 250px;">
+                                <i class="fas fa-user fa-4x text-white"></i>
+                            </div>
+                        {% endif %}
+                        
+                        <div class="card-body">
+                            <h5 class="card-title">{{ player.name }}</h5>
+                            <p class="card-text">
+                                <span class="badge bg-primary">{{ player.position }}</span>
+                                <small class="text-muted ms-2">{{ player.age }} años</small>
+                            </p>
+                            <p class="card-text">
+                                <i class="fas fa-flag me-1"></i>{{ player.nationality }}
+                            </p>
+                            {% if player.current_club %}
+                                <p class="card-text">
+                                    <i class="fas fa-shield-alt me-1"></i>{{ player.current_club }}
+                                </p>
+                            {% endif %}
+                            {% if player.bio %}
+                                <p class="card-text text-muted">
+                                    {{ player.bio[:100] }}{% if player.bio|length > 100 %}...{% endif %}
+                                </p>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="card-footer bg-transparent">
+                            <a href="{{ url_for('player_detail', player_id=player.id) }}" 
+                               class="btn btn-primary w-100">
+                                <i class="fas fa-eye me-1"></i>Ver Perfil Completo
+                            </a>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Players Count -->
+            <div class="row mt-4">
+                <div class="col-12 text-center">
+                    <p class="text-muted">
+                        Mostrando {{ players|length }} jugador{{ 'es' if players|length != 1 else '' }}
+                    </p>
+                </div>
+            </div>
+        {% else %}
+            <div class="row">
+                <div class="col-12 text-center py-5">
+                    <i class="fas fa-search fa-4x text-muted mb-3"></i>
+                    <h3 class="text-muted">No se encontraron jugadores</h3>
+                    <p class="text-muted">
+                        {% if search or selected_position %}
+                            No hay jugadores que coincidan con los filtros seleccionados.
+                        {% else %}
+                            Aún no hay jugadores registrados en nuestro sistema.
+                        {% endif %}
+                    </p>
+                    {% if search or selected_position %}
+                        <a href="{{ url_for('players') }}" class="btn btn-primary">
+                            <i class="fas fa-times me-1"></i>Limpiar Filtros
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+        {% endif %}
+    </div>
+</section>
+{% endblock %}
